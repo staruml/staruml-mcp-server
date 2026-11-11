@@ -86,6 +86,38 @@ server.tool("get_diagram_image_by_id", "Get the image of a diagram by its ID in 
         return response.error(JsonRpcErrorCode.InternalError, `Failed to get diagram image by id: ${error instanceof Error ? error.message : String(error)}`);
     }
 });
+server.tool("execute_script", `Execute JavaScript code in StarUML and get the result of the evaluation.
+The code is evaluated as global code in the Script Console of StarUML (QuickJS), and the value of the last expression is returned as text (strings are quoted). Use JSON.stringify() to get structured data.
+Available globals: \`app\` (app.repository, app.project, app.engine, app.factory, app.commands, app.selections, app.diagrams, app.dialogs, app.toast, app.preferences, app.metamodels, ...), \`type\` (element classes such as type.UMLClass) and \`console\` (outputs are returned too).
+Global variables are kept between executions. Top-level \`await\`, \`require()\`, timers, Node.js APIs and file access are not available.
+Modify models with app.engine, app.factory or app.repository's OperationBuilder (assigning fields directly skips Undo).
+Examples: \`app.repository.select("@UMLClass").map(c => c.name)\`, \`app.factory.createModel({ id: "UMLClass", parent: app.project.getProject() }).name\`.
+API reference: https://docs.staruml.io/developing-extensions/scripting-api/ (StarUML v8 or higher only)`, {
+    code: z.string().describe("JavaScript code to execute."),
+}, async ({ code }) => {
+    let data;
+    try {
+        data = await api(apiPort, "/execute_script", { code });
+    }
+    catch (error) {
+        console.error(error);
+        return response.error(JsonRpcErrorCode.InternalError, `Failed to execute script: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    const lines = [];
+    if (data.output.length > 0) {
+        lines.push("Console output:");
+        for (const o of data.output) {
+            lines.push(`[${o.level}] ${o.message}`);
+        }
+        lines.push("");
+    }
+    if (data.error !== null) {
+        lines.push(`Uncaught exception: ${data.error}`);
+        return response.error(JsonRpcErrorCode.ServerError, lines.join("\n"));
+    }
+    lines.push(`Result: ${data.result}`);
+    return response.text(lines.join("\n"));
+});
 async function main() {
     const transport = new StdioServerTransport();
     await server.connect(transport);

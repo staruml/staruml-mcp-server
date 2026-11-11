@@ -42,6 +42,7 @@ With StarUML `v8`, when the MCP server calls StarUML for the first time, StarUML
 - _"Create a class diagram for book store in StarUML"_
 - _"Create a sequence diagram for OAuth authentication in StarUML"_
 - _"Generate SQL DDL from the current ERD diagram in StarUML"_
+- _"Add a `createdAt` attribute to all classes in StarUML"_
 
 ## Tools
 
@@ -49,6 +50,7 @@ With StarUML `v8`, when the MCP server calls StarUML for the first time, StarUML
 - `get_current_diagram_info`
 - `get_all_diagrams_info`
 - `get_diagram_image_by_id`
+- `execute_script`: Execute JavaScript code with the [Scripting API](https://docs.staruml.io/developing-extensions/scripting-api/) in StarUML and get the result of the evaluation and the console outputs (StarUML `v8` or higher)
 
 ## Dev
 
